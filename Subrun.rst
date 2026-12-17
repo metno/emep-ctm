@@ -100,6 +100,8 @@ The main ouput files are
  - Base_hourInst.nc, instantaneous values every hour.
 
 
+.. _`sec-SR-runs`:
+
 Source Receptor (SR) Runs
 -------------------------
 
@@ -110,6 +112,8 @@ countries. Such runs are called "Scenario runs". They are used for source-recept
 Emission factors for reduced emissions of pollutants from different
 sectors and countries can be defined in the input file ``femis.dat``.
 The path to this file can be set in config_emep.nml, ``femisFile = /my/path/femis.dat``
+Reductions that apply only to one emission file can be written directly in config_emep.nml,
+see ``reductions`` in :ref:`sec-emission-cv-format`.
 
 .. code-block:: text
     :name: base-femis
@@ -244,6 +248,11 @@ List of file attributes (default in parenthesis):
   - mask_ID_reverse ('NOTSET') the name of the mask, if you want to apply one in the complementary region.
   - country_ISO_incl ('NOTSET') If used, only use emissions from the countries in the list (see example below)
   - country_ISO_excl ('NOTSET') If used, do not take into account emissions from countries in the list (see example below)
+  - reductions ('NOTSET') emission reductions that apply only to the sources of this file (see example below).
+    Each string is one line in the ``femis.dat`` format (see :ref:`sec-SR-runs`); the first line is the header with the species names.
+    Species not in the header are not reduced.
+    The reductions come on top of the femis reductions, and are applied also if apply_femis is false.
+    At most 50 lines can be given, of which at most 10 lonlat lines.
 
 
 List of source attributes:
@@ -310,12 +319,21 @@ based on 0.5 degree emission input data files.
                                                "LV", "LT", "LU", "MT", "NL", "NO", "PL", "PT", "MD", "RO", "SI",
                                                "ES", "SE", "CH", "MK", "TR", "SK", "UA", "RS", "ME", "GB", "KG",
                                                "RUSS_EURO", "RUSS_ASIA", "KZT", "FSUA",
-.. code-block:: Fortran
-    :caption: TEST.
 
-  Why does this not show?
-  Because it is not indented enough!
+Emission reductions can be defined for each file separately with ``reductions``, using the same
+line formats as ``femis.dat``. The example below reduces sox emissions from Germany (all sectors)
+by 50% and nox emissions from sector 3 of all countries by 30%, in the first file only. In the
+box between 5-10 degrees east and 50-55 degrees north, nox emissions from all countries and sectors
+are reduced by an additional 20%. pm25 and the other species are not in the header and are not reduced.
 
+.. code-block:: text
+  :caption: Emission reductions that apply only to one file.
+
+  Emis_sourceFiles(1)%filename = '/path/emissions.nc',
+  Emis_sourceFiles(1)%reductions = 'Name sec sox nox',
+                                   'Country DE 0  0.5 1.0',
+                                   '0 3  1.0 0.7',
+                                   'lonlat 5.0 10.0 50.0 55.0 0 0  1.0 0.8',
 
 
 Masks
